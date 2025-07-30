@@ -13,6 +13,8 @@ namespace Exercises.Concurrency
         private readonly DesktopDisplay _display;
         private readonly Thread _thread;
         private readonly byte[] _buffer;
+        // Lock object to synchronize access to the buffer for thread safety
+        private readonly object _lock = new object();
 
         private bool _done;
 
@@ -36,14 +38,22 @@ namespace Exercises.Concurrency
 
         public void Write()
         {
-            _display.Write(_buffer);
+            // Lock to ensure only one thread can read from the buffer at a time
+            lock (_lock)
+            {
+                _display.Write(_buffer);
+            }
         }
 
         public void Run()
         {
             while (!_done)
             {
-                _random.NextBytes(_buffer);
+                // Lock to ensure only one thread can write to the buffer at a time
+                lock (_lock)
+                {
+                    _random.NextBytes(_buffer);
+                }
             }
         }
     }

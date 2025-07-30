@@ -1,4 +1,7 @@
 // TODO: Wrong usage of exceptions. We want to preserve the callstack.
+// FIXED: Use 'throw;' instead of 'throw exception;' to preserve the original call stack when rethrowing exceptions.
+// 'throw exception;' resets the stack trace, making debugging harder.
+// 'throw;' rethrows the current exception, preserving the original stack trace.
 
 namespace Exercises.Exceptions
 {
@@ -26,7 +29,9 @@ namespace Exercises.Exceptions
             catch (InvalidOperationException exception)
             {
                 _logger.Log(exception.Message);
-                throw exception;
+                //The throw exception call creates a new exception instance instead of preserving the original
+                //throw exception;
+                throw;
             }
         }
     }

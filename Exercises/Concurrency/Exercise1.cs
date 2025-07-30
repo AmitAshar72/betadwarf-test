@@ -12,6 +12,8 @@ namespace Exercises.Concurrency
         private readonly Display _display;
         private readonly Timer _timer;
         private readonly Queue<string> _messages;
+        // Lock object to synchronize access to the message queue for thread safety
+        private readonly object _lock = new object();
 
         public DisplayMessageQueue(Display display)
         {
@@ -26,19 +28,31 @@ namespace Exercises.Concurrency
 
         public void Add(string message)
         {
-            _messages.Enqueue(message);
+            // Lock to ensure only one thread can enqueue at a time
+            lock (_lock)
+            {
+                _messages.Enqueue(message);
+            }
         }
         public void Reset()
         {
-            _messages.Clear();
+            // Lock to ensure only one thread can clear the queue at a time
+            lock (_lock)
+            {
+                _messages.Clear();
+            }
         }
 
         private void OnElapsed()
         {
-            if (_messages.Count == 0)
-                return;
-
-            var message = _messages.Dequeue();
+            string message = null;
+            // Lock to ensure only one thread can dequeue at a time
+            lock (_lock)
+            {
+                if (_messages.Count == 0)
+                    return;
+                message = _messages.Dequeue();
+            }
             _display.ThreadSafePrint(message);
         }
     }

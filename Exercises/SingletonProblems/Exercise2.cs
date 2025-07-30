@@ -6,11 +6,26 @@ namespace Exercises.SingletonProblems
 	using System;
 	using System.Collections.Generic;
 
+    public interface INodeManager
+    {
+        IList<Node> Roots { get; }
+        void AddRoot(Node node);
+        void RemoveRoot(Node node);
+    }
+
     public class Node
     {
         private Node _parent;
         private readonly IList<Node> _children;
         private readonly IList<Node> _roChildren;
+        private readonly INodeManager _nodeManager;
+
+        public Node(INodeManager nodeManager)
+        {
+            _nodeManager = nodeManager;
+            _children = new List<Node>();
+            _roChildren = new ReadOnlyCollection<Node>(_children);
+        }
 
         public Node Parent
         {
@@ -21,7 +36,7 @@ namespace Exercises.SingletonProblems
                     return;
 
                 if(_parent == null)
-                    NodeManager.Instance.RemoveRoot(this);
+                    _nodeManager.RemoveRoot(this);
 
                 if (_parent != null)
                     _parent._children.Remove(this);
@@ -32,31 +47,18 @@ namespace Exercises.SingletonProblems
                     _parent._children.Add(this);
 
                 if (_parent == null)
-                    NodeManager.Instance.AddRoot(this);
+                    _nodeManager.AddRoot(this);
             }
         }
         public IList<Node> Children
         {
             get { return _roChildren; }
         }
-
-        public Node()
-        {
-            _children = new List<Node>();
-            _roChildren = new ReadOnlyCollection<Node>(_children);
-        }
     }
 
-    public class NodeManager
+    public class NodeManager : INodeManager
     {
-        private static NodeManager _instance;
-
         private IList<Node> _roots;
-
-        public static NodeManager Instance
-        {
-            get { return _instance ?? (_instance = new NodeManager()); }
-        }
 
         public IList<Node> Roots { get; private set; }
 
@@ -73,6 +75,7 @@ namespace Exercises.SingletonProblems
 
             _roots.Add(node);
         }
+        
         public void RemoveRoot(Node node)
         {
             if (!_roots.Contains(node))
@@ -86,11 +89,13 @@ namespace Exercises.SingletonProblems
     {
         public static void Init()
         {
-            var n0 = new Node();
-            var n1 = new Node();
-            var n2 = new Node();
-            var n3 = new Node();
-            var n4 = new Node();
+            var nodeManager = new NodeManager();
+            
+            var n0 = new Node(nodeManager);
+            var n1 = new Node(nodeManager);
+            var n2 = new Node(nodeManager);
+            var n3 = new Node(nodeManager);
+            var n4 = new Node(nodeManager);
 
             n1.Parent = n0;
             n2.Parent = n1;
@@ -100,7 +105,7 @@ namespace Exercises.SingletonProblems
             n2.Parent = null;
             n4.Parent = null;
 
-            Console.WriteLine(NodeManager.Instance.Roots.Count + " roots.");
+            Console.WriteLine(nodeManager.Roots.Count + " roots.");
         }
     }
 }

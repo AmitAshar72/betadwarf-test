@@ -24,6 +24,8 @@ namespace Exercises.Concurrency
 
                 var value = await _valueProvider.Read();
                 buffer[0] = (byte)(value % 255);
+                // Seek to the beginning to overwrite the file instead of appending
+                s.Seek(0, SeekOrigin.Begin);
                 s.Write(buffer, 0, buffer.Length);
             }
         }

@@ -13,20 +13,20 @@ namespace Exercises.SingletonProblems
         public string Name { get; set; }
     }
 
-    public class PlayerManager
+    public interface IPlayerManager
     {
-        private static PlayerManager _instance;
+        IList<Player> Players { get; }
+        void AddPlayer(Player player);
+        void RemovePlayer(Player player);
+    }
 
+    public class PlayerManager : IPlayerManager
+    {
         private IList<Player> _players;
 
-        public static PlayerManager Instance
-        {
-            get { return _instance ?? (_instance = new PlayerManager()); }
-        }
-        
         public IList<Player> Players { get; private set; }
 
-        private PlayerManager()
+        public PlayerManager()
         {
             _players = new List<Player>();
             Players = new ReadOnlyCollection<Player>(_players);
@@ -39,6 +39,7 @@ namespace Exercises.SingletonProblems
 
             _players.Add(player);
         }
+        
         public void RemovePlayer(Player player)
         {
             if (!_players.Contains(player))
@@ -51,15 +52,17 @@ namespace Exercises.SingletonProblems
     public class Lobby
     {
         private readonly Tchat _tchat;
+        private readonly IPlayerManager _playerManager;
 
-        public Lobby(Tchat tchat)
+        public Lobby(Tchat tchat, IPlayerManager playerManager)
         {
             _tchat = tchat;
+            _playerManager = playerManager;
         }
 
         public void Join(Player player)
         {
-            PlayerManager.Instance.AddPlayer(player);
+            _playerManager.AddPlayer(player);
             _tchat.Broadcast(player.Name + " has joined the lobby.");
         }
     }
@@ -67,17 +70,19 @@ namespace Exercises.SingletonProblems
     public class Game
     {
         private readonly Tchat _tchat;
+        private readonly IPlayerManager _playerManager;
 
-        public Game(Tchat tchat)
+        public Game(Tchat tchat, IPlayerManager playerManager)
         {
             _tchat = tchat;
+            _playerManager = playerManager;
         }
 
         public void Close()
         {
-            var players = PlayerManager.Instance.Players.ToArray();
+            var players = _playerManager.Players.ToArray();
             foreach(var p in players)
-                PlayerManager.Instance.RemovePlayer(p);
+                _playerManager.RemovePlayer(p);
 
             _tchat.Broadcast("Game closed.");
         }
@@ -87,8 +92,9 @@ namespace Exercises.SingletonProblems
     {
         public static void Init(Tchat tchat)
         {
-            var lobby = new Lobby(tchat);
-            var game = new Game(tchat);
+            var playerManager = new PlayerManager();
+            var lobby = new Lobby(tchat, playerManager);
+            var game = new Game(tchat, playerManager);
 
             var players = new[]
             {

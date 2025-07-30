@@ -15,17 +15,13 @@ namespace Exercises.Misc
             _v1 = v1;
         }
 
+        // Simplified Process method: removed unnecessary variable and logic
         public double Process(double i)
         {
             var x = Math.Cos(i + _v0);
             var y = Math.Sin(i + _v1);
-
-            var isPositive = Math.Round(x + y) > 0;
-
-            if (isPositive != false)
-                return x - y;
-            else
-                return y + x;
+            // Directly return x - y if x + y rounds to positive, else y + x
+            return Math.Round(x + y) > 0 ? x - y : y + x;
         }
     }
 }

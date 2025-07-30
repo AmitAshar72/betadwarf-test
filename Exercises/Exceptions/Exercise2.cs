@@ -1,5 +1,7 @@
 // TODO: InvalidOperationException is catched by SetSensitivity consumer but
 // exception data is not forwarded. Fix it.
+// FIXED: Pass the caught exception as the inner exception to InvalidOperationException to preserve the original exception data and stack trace.
+// This allows consumers to access the original cause via the InnerException property.
 
 namespace Exercises.Exceptions
 {
@@ -25,7 +27,9 @@ namespace Exercises.Exceptions
             }
             catch (SensorFailedException exception)
             {
-                throw new InvalidOperationException("Could not set value");
+                //The exception is not preserved and only a generic message is returned, hence the error
+                //throw new InvalidOperationException("Could not set value");
+                throw new InvalidOperationException("Could not set value", exception);
             }
         }
     }
