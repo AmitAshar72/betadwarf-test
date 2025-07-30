@@ -1,26 +1,26 @@
+// TODO: Abstract platform service instantiation using a factory.
+
 namespace Exercises.Patterns
 {
 	using Exercises.Dependencies;
 
 	public class E1
     {
-        // Factory responsible for creating platform-specific services
-        private readonly ModuleFactory _factory;
-
-        // Constructor initializes the factory
-        public E1()
-        {
-            _factory = new ModuleFactory();
-        }
-
         public void Run()
         {
-            // Use the factory to abstract away platform-specific instantiation
-            // This replaces the previous use of preprocessor directives
-            IPersistentStorage storage = _factory.CreateStorage();
-            IDisplay display = _factory.CreateDisplay();
+            IPersistentStorage storage = null;
+            IDisplay display = null;
+#if XBOX
+            storage = new XboxStorage();
+            display = new XboxDisplay();
+#elif PS4
+            storage = new Ps4Storage();
+            display = new Ps4Display();
+#else
+            storage = new DesktopStorage();
+            display = new DesktopDisplay();
+#endif
 
-            // Use the created services as before
             storage.Write("/test/myfile.conf", new byte[] { 0, 1, 0, 0, 0, 1 });
             display.Write(new byte[] {0, 1, 0, 0, 0, 1});
         }
